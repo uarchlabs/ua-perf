@@ -1,0 +1,21 @@
+# Build output
+build/
+build-*/
+install/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Run output kept out of git (traces, checkpoints, reports, sweep results)
+runs/
+*.log

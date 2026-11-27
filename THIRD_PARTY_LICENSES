@@ -1,0 +1,38 @@
+Third-party components in ua-perf
+=================================
+
+ua-perf is licensed under the Apache License, Version 2.0 (see LICENSE).
+It pins the components below as git submodules under ext/. Each keeps
+its own license and its own notices, including the third-party files it
+lists in its own THIRD_PARTY_LICENSES. Keep this file, and the license
+files of every submodule, in source and binary distributions.
+
+------------------------------------------------------------------------
+aspenapi
+------------------------------------------------------------------------
+Files:    ext/aspenapi (git submodule, not modified)
+Origin:   https://github.com/uarchlabs/aspenapi
+License:  Apache-2.0, see ext/aspenapi/LICENSE
+          Copyright (c) 2026 Jeff Nye, uarchlabs.com
+Includes: JsonCpp (MIT) and riscv-opcodes (BSD-3-Clause, nested
+          submodule ext/aspenapi/ext/riscv-opcodes), see
+          ext/aspenapi/THIRD_PARTY_LICENSES
+
+------------------------------------------------------------------------
+ua-spike
+------------------------------------------------------------------------
+Files:    ext/ua-spike (git submodule, not modified)
+Origin:   https://github.com/uarchlabs/ua-spike
+License:  BSD-3-Clause, see ext/ua-spike/LICENSE
+          Copyright (c) 2010-2017, The Regents of the University of
+          California (Regents); uarchlabs additions Copyright (c) 2026
+          Jeff Nye, uarchlabs.com
+Includes: Berkeley SoftFloat 3 (BSD-3-Clause, nested submodule
+          ext/ua-spike/berkeley-softfloat-3) and libfdt (used under
+          BSD-2-Clause), see ext/ua-spike/THIRD_PARTY_LICENSES
+
+------------------------------------------------------------------------
+Planned additions (add an entry when the submodule is added)
+------------------------------------------------------------------------
+- Sparta / MAP (https://github.com/sparcians/map), Apache-2.0, Sparcians
+- The uarchlabs trace library

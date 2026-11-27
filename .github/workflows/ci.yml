@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Jeff Nye, uarchlabs.com
+#
+# ua-perf CI: checks that the submodule pins can be fetched and belong
+# together, and runs aspenapi's checks at its pinned commit, against the
+# pinned ua-spike.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pins:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Every pin is fetchable and on a branch that is never rewritten
+        run: ci/check-pins.sh
+
+  aspenapi-isa:
+    needs: pins
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ext/aspenapi
+    env:
+      PYTHONPATH: python
+      # Spike's decoder from the pinned ua-spike, not ua-spike's main
+      SPIKE_ENCODING_H: ${{ github.workspace }}/ext/ua-spike/riscv/encoding.h
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python tools
+        run: pip install -r python/requirements.txt
+
+      - name: Validate layer and ID registry
+        run: python -m aspen_isa validate -q
+
+      - name: Fetch the RVA23 profile text
+        run: |
+          # At the commit named in aspenapi's isa/profiles/rva23s64.yaml
+          commit=$(sed -n 's/^  commit: *//p' isa/profiles/rva23s64.yaml)
+          git clone -q https://github.com/riscv/riscv-profiles.git "$RUNNER_TEMP/riscv-profiles"
+          git -C "$RUNNER_TEMP/riscv-profiles" checkout -q "$commit"
+          echo "RVA23_PROFILE_ADOC=$RUNNER_TEMP/riscv-profiles/src/rva23-profile.adoc" >> "$GITHUB_ENV"
+
+      - name: Profile matches the ratified RVA23S64 text
+        run: python -m aspen_isa profile --spec "$RVA23_PROFILE_ADOC"
+
+      - name: Encodings match the pinned ua-spike
+        run: python -m aspen_isa spike "$SPIKE_ENCODING_H"
+
+      - name: Operand-pattern catalogue is current and agrees with the layer
+        run: python -m aspen_isa catalogue --check --strict-layer
+
+      - name: Merged database
+        run: python -m aspen_isa merge -o build/rva23s64.db.json
+
+      - name: Tests, including the profile and Spike tests
+        run: python -m pytest -q python/tests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isa-database
+          path: ext/aspenapi/build/rva23s64.db.json
+
+  aspenapi-cpp:
+    needs: pins
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ext/aspenapi
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Create build directories
+        run: mkdir -p obj lib bin utils/obj utils/lib utils/bin
+
+      - name: Build utils
+        run: make -C utils
+
+      - name: Build library and run tests
+        run: make
