@@ -1,0 +1,6 @@
+[submodule "ext/aspenapi"]
+	path = ext/aspenapi
+	url = https://github.com/uarchlabs/aspenapi.git
+[submodule "ext/ua-spike"]
+	path = ext/ua-spike
+	url = https://github.com/uarchlabs/ua-spike.git
