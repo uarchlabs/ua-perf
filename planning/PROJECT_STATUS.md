@@ -11,11 +11,10 @@
 ```
 
 Updated every session. Paste into Claude.ai at session start,
-along with the latest session_handoff-NNN.md and CLAUDE.md.
-
-Paste PROJECT_CORE.md only when methodology is under discussion.
+along with the latest perf_session_handoff-NNN.md and CLAUDE.md.
 
 ---
+
 ## Session-XXX, continued: YY-NNN and YYYY-NNN recorded.
 
 ---

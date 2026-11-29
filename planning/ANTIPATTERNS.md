@@ -13,6 +13,6 @@
 Known failure modes when writing prompts for Claude Code.
 Load this file only when writing or reviewing prompts.
 
-This file is currently a placeholder.
+Nothing documented at present
 
 ---

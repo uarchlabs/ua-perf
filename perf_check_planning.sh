@@ -39,12 +39,12 @@ UNKN="."
 # One file per line: <location> <file> <md5 prefix, 12 chars>
 # <location> is one of PLAN UNKN. Blank lines and # are ignored.
 read -r -d '' FILES <<'EOF'
-PLAN  PROJECT_CORE.md                   e9456ee4cc8e
-PLAN  PROJECT_STATUS.md                 1054ad35528c
+PLAN  ANTIPATTERNS.md                   ed9e2aa7cb61
 PLAN  CLOSED_TECH_DEBT.md               1dc708d09358
-PLAN  ANTIPATTERNS.md                   74cf46f1e314
 PLAN  PA_PROJECT_INSTRUCTIONS.md        86a789a37534
-PLAN  uarchlabs_perf_model_POR.md       4f0ed8caa187
+PLAN  PROJECT_CORE.md                   155db84b05b2
+PLAN  PROJECT_STATUS.md                 2e494a425d52
+PLAN  uarchlabs_perf_model_POR.md       076a73adf92d
 EOF
 
 match=0; differ=0; missing=0; bad=0; total=0

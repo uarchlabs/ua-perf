@@ -19,6 +19,25 @@ is under discussion. Not required for routine sessions.
 
 ADD project overview
 
+AI-assisted co-design for a parameterized performance model called ua-perf.
+
+ua-perf is the uarchlabs RISC-V performance model for RVA23S64 (first
+target: the pacino RTL). It runs in two modes on one model:
+
+- `ua-perf-trace` (UPT): driven from `uatf` trace files, correct path only.
+- `ua-perf-exe` (UPE): driven from RISC-V ELFs, shows wrong-path effects.
+
+The domain expert provides architectural decisions
+and direction. Claude.ai provides design guidance and writes
+experiment prompts. Claude Code implements the RTL and
+testbenches.
+
+This project is also a research experiment in AI-assisted
+s/w co-design methodology. The prompt framework, results
+capture, and experiment discipline are themselves contributions
+worth documenting for an audience of experienced performance
+architects evaluating AI-assisted design flows.
+
 Repo:  https://github.com/uarchlabs/ua-perf
 
 ---
