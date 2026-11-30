@@ -19,3 +19,10 @@ __pycache__/
 # Run output kept out of git (traces, checkpoints, reports, sweep results)
 runs/
 *.log
+
+# Claude Code command output (validate_and_extract.py, /cntx)
+.claude/tmp/
+context-report.md
+
+# Local reference clones and builds, not part of this repo
+ext/stf_lib/

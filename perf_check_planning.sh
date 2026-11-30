@@ -43,8 +43,9 @@ PLAN  ANTIPATTERNS.md                   ed9e2aa7cb61
 PLAN  CLOSED_TECH_DEBT.md               1dc708d09358
 PLAN  PA_PROJECT_INSTRUCTIONS.md        86a789a37534
 PLAN  PROJECT_CORE.md                   155db84b05b2
-PLAN  PROJECT_STATUS.md                 2e494a425d52
+PLAN  PROJECT_STATUS.md                 7f241d1f4d2b
 PLAN  uarchlabs_perf_model_POR.md       076a73adf92d
+PLAN  ua_perf_roadmap.md                f53d8c312135
 EOF
 
 match=0; differ=0; missing=0; bad=0; total=0
