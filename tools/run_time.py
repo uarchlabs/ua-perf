@@ -27,9 +27,13 @@
 #          task. It ends at the next slash command (/context, /cntx) or at
 #          the end of the transcript, and the output says so. A task really
 #          abandoned at the interrupt is over-counted by the turns after it.
-#   active: the sum of the durationMs of the system turn_duration
-#          entries Claude Code writes at the end of each turn, from start
-#          to end. Claude Code leaves out of a turn's duration the time it
+#   active: the union of the turns' spans, from start to end. A turn's
+#          span ends at its system turn_duration entry and starts durationMs
+#          before it. The spans are merged, not summed: when a turn is
+#          continued by background-task notifications, the turn_duration
+#          Claude Code writes at the end can count from the first turn's
+#          start, so it covers the earlier turns' spans and a sum counts
+#          them twice. Claude Code leaves out of a turn's duration the time it
 #          is blocked on a permission prompt, so time waiting on the user
 #          is not counted. Nor is a background job (a regression run with
 #          run_in_background) while no turn is running.
@@ -46,7 +50,7 @@
 # Exits 1 when the file is unreadable, holds no /run, or the /run has no
 # assistant reply: nothing was run to measure.
 import json, re, sys
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 def text(e):
@@ -87,31 +91,31 @@ end_i = next((i for i in range(start + 1, len(E))
 done = False
 t0 = E[start]['timestamp']
 t1 = None
-active_ms = 0
+spans = []          # (start, end) datetimes of the turns
 interrupted = False
 estimated = False
 # The turn being read: its first entry and last assistant entry. A span cut
-# by a notification is held in pend_ms, since that notification can arrive
+# by a notification is held in pend, since that notification can arrive
 # inside a turn whose turn_duration, which covers the span, is still to come.
 open_t = t0
 last_a = None
-pend_ms = 0
+pend = []
 
 
 def cut():
-    global open_t, last_a, pend_ms
-    if open_t and last_a:
-        pend_ms += int((ts(last_a) - ts(open_t)).total_seconds() * 1000)
+    global open_t, last_a
+    if open_t and last_a and ts(last_a) > ts(open_t):
+        pend.append((ts(open_t), ts(last_a)))
     open_t = last_a = None
 
 
 def settle():
-    global active_ms, estimated, pend_ms
+    global estimated, pend
     cut()
-    if pend_ms:
-        active_ms += pend_ms
+    if pend:
+        spans.extend(pend)
         estimated = True
-    pend_ms = 0
+    pend = []
 
 
 for i, e in enumerate(E[start + 1:], start + 1):
@@ -139,9 +143,11 @@ for i, e in enumerate(E[start + 1:], start + 1):
         open_t = open_t or last_a
         done = i == end_i
     if e.get('type') == 'system' and e.get('subtype') == 'turn_duration':
-        active_ms += int(e.get('durationMs') or 0)
+        t_end = ts(e['timestamp'])
+        spans.append((t_end - timedelta(
+            milliseconds=int(e.get('durationMs') or 0)), t_end))
         open_t = last_a = None
-        pend_ms = 0
+        pend = []
         if done:
             break
 settle()
@@ -161,6 +167,20 @@ def clock(s):
     return ts(s).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+# Merge the spans; a turn's span is clipped to the /run start, which it
+# can precede by a few milliseconds.
+active_s = 0.0
+cur = None
+for a, b in sorted((max(a, ts(t0)), b) for a, b in spans):
+    if cur and a <= cur[1]:
+        cur[1] = max(cur[1], b)
+        continue
+    if cur:
+        active_s += (cur[1] - cur[0]).total_seconds()
+    cur = [a, b]
+if cur:
+    active_s += (cur[1] - cur[0]).total_seconds()
+active_ms = int(active_s * 1000)
 d = int((ts(t1) - ts(t0)).total_seconds())
 notes = ''
 if end_i is not None:

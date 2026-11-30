@@ -42,10 +42,12 @@ branch or jump gets a 64-bit target record. Memory records are optional
 and give one access/content pair per access, which is one pair per
 vector element. Destination register records are optional; source
 operands are never written. Traps get event records. Spike-STF never
-writes VLEN, vl/vtype, masks, physical addresses, page walks, privilege
-mode or vector register data. CSR writes are recorded as integer
-registers whose number is the CSR address. Vector register writes are
-recorded as integer registers with value 0.
+writes VLEN, masks, physical addresses, page walks, privilege mode or
+vector register data. CSR writes are recorded as integer registers
+whose number is the CSR address. This includes vl and vtype (0xc20,
+0xc21), written by vsetvl* and by a fault-only-first trim; without
+register records they are absent. Vector register writes are recorded
+as integer registers with value 0.
 
 Sizes (derived, using the instruction mix assumed in section 2.3):
 about 5.0 B/inst uncompressed for instructions only, 13.1 B/inst with
@@ -105,7 +107,6 @@ Notation. File references `stf-inc/...` and `lib/...` are relative to
 
 Sizes include the 1-byte descriptor. "Req" means:
 - R: required.
-- R*: required by STFWriter.
 - O: optional.
 - T: transaction traces only.
 
@@ -119,18 +120,18 @@ Code Record             Fields (bytes)              Size   When     Req
   2  VERSION            major u32, minor u32        9      header   R
                         (107-170); current 1.6
                         (stf-inc/stf.hpp:26-28)
-  3  COMMENT            len u32, chars (180-235)    5+n    header,  O
+  3  COMMENT            len u32, chars (180-235)    5+n    header,  O(4)
                                                            anywhere
-  4  ISA                u16 (253-278)               3      header   R*
-  5  INST_IEM           u16 (288-313)               3      header,  R*
+  4  ISA                u16 (253-278)               3      header   R
+  5  INST_IEM           u16 (288-313)               3      header,  R
                                                            mid-trace
   6  TRACE_INFO         generator u8, ver u8 x3,    7+n    header   R
                         comment len u16 + chars
                         (2227-2476)
   7  TRACE_INFO_FEATURE u64 bitmask (2498-2626)     9      header   R
-  8  PROCESS_ID_EXT     hw_thread u32, pid u32,     13     header,  O
+  8  PROCESS_ID_EXT     hw_thread u32, pid u32,     13     header,  O(4)
                         tid u32 (964-1038)                 per inst
-  9  FORCE_PC           u64 (323-343)               9      header,  O
+  9  FORCE_PC           u64 (323-343)               9      header,  R
                                                            per inst
  10  VLEN_CONFIG        vlen u32 (352-400)          5      header   O(1)
  11  PROTOCOL_ID        u8 (409-455)                2      header   T
@@ -139,7 +140,7 @@ Code Record             Fields (bytes)              Size   When     Req
  13  ISA_EXTENDED       len u32, chars (562-617)    5+n    header   O
  19  END_HEADER         (none) (636-647)            1      header   R
  31  INST_PC_TARGET     target u64 (1359-1379)      9      per inst O
- 40  INST_REG           reg u16, meta u8, data u64; 12     per inst O
+ 40  INST_REG           reg u16, meta u8, data u64; 12     per inst O(4)
                         vector: + (VLEN/64-1) x u64 12+8k
                         (1390-1774); meta = operand
                         type<<4 | reg type
@@ -150,7 +151,7 @@ Code Record             Fields (bytes)              Size   When     Req
                         size u32, count u8,
                         p x (pa u64, pte u64)
                         (656-928)
- 60  INST_MEM_ACCESS    addr u64, size u16, attr    14     per acc  O
+ 60  INST_MEM_ACCESS    addr u64, size u16, attr    14     per acc  O(4)
                         u16, type u8 (1819-1934)
  61  INST_MEM_CONTENT   data u64 (1784-1809)        9      per acc  O(2)
  62  BUS_MASTER_ACCESS  addr u64, size u16, src u8, 18     per acc  O
@@ -165,9 +166,10 @@ Code Record             Fields (bytes)              Size   When     Req
                         (2004-2066)
 240  INST_OPCODE32      u32 (1944-1964)             5      per inst R
 241  INST_OPCODE16      u16 (1974-1994)             3      per inst R
-250  TRANSACTION        id u64, cycle delta u64,    18+    per txn  T
-                        clock u8, metadata,
-                        protocol data (2649-3219)
+250  TRANSACTION        id u64, cycle delta u64,    20+    per txn  T
+                        clock u8, metadata count
+                        u16, metadata, protocol
+                        data (2649-3219)
 251  TRANSACTION_DEP    id u64, cycle delta u64,    18     per txn  T
                         clock u8 (3227-3330)
 ```
@@ -181,6 +183,15 @@ Notes on the table:
 - (3) EVENT is 32-bit unless the TRACE_INFO_FEATURE bit
   STF_CONTAIN_EVENT64 is set (2500-2503, 1228-1234). STFWriter sets the
   bit for RV64 (`lib/stf_writer.cpp:131-133`) [S].
+- (4) The published STF spec (stf_spec v1.7) marks COMMENT,
+  PROCESS_ID_EXT, INST_REG and INST_MEM_ACCESS mandatory. stf_lib treats
+  them as optional: neither the reader nor the writer requires them.
+  See misc/uatf_survey.md section 16.
+- R for ISA, INST_IEM and FORCE_PC: the reader asserts all three are in
+  the header (`lib/stf_reader.cpp:17-20`) [S].
+- TRANSACTION size: 1 + 8 + 8 + 1 + 2 = 20 B with no metadata, plus
+  metadata elements and protocol data (3066-3072, 2848, 2855;
+  `stf-inc/stf_clock_id.hpp:17`) [S].
 - One instruction is one opcode record, either 5 or 3 bytes [S]. The
   instruction encoding is stored for every dynamic instruction.
   The PC is never stored. PCTracker computes it as the previous PC plus
@@ -192,8 +203,9 @@ Notes on the table:
   PROCESS_ID_EXT?, FORCE_PC, VLEN_CONFIG?, ISA_EXTENDED?, END_HEADER
   (`lib/stf_writer.cpp:39-146`, `lib/stf_writer_base.cpp:72-73,
   139-143`) [S]. The reader requires IDENTIFIER, then VERSION, then at
-  least one TRACE_INFO and one TRACE_INFO_FEATURE
-  (`lib/stf_reader.cpp:25-95`, `lib/stf_reader_base.cpp:12-16`) [S].
+  least one TRACE_INFO and one TRACE_INFO_FEATURE, and ISA, IEM and
+  FORCE_PC in the header (`lib/stf_reader.cpp:17-20, 25-95`,
+  `lib/stf_reader_base.cpp:12-16`) [S].
 - Page tables: PAGE_TABLE_WALK records can be embedded (feature
   STF_CONTAIN_PTE). The reader can also open a separate PTE file
   (`stf-inc/stf_inst_reader.hpp:427-439`) [S].
@@ -269,7 +281,10 @@ CSR side effects  as CSR INST_REG records     every csr_t::write that
                   (STF_REG_TYPE::CSR)         Spike logs, as INTEGER
                                               reg number = CSR address
                                               (condor:riscv/csrs.cc:
-                                              55-69)
+                                              55-69); vl/vtype through
+                                              vector_csr_t::write_raw,
+                                              which also logs
+                                              (csrs.cc:1593-1597)
 ```
 
 ### 2.2 RVA23 content
@@ -285,15 +300,22 @@ indexed, segment) index or field number       field, EEW or stride
                                               v_ext_macros.h:1250-1348)
 Masks             only as v0 source INST_REG  not written; masked-off
                   (full VLEN)                 elements simply absent
-Fault-only-first  no dedicated record; new vl not written; trace
-                  vl as CSR INST_REG          shows fewer element
-                                              accesses only
-vl / vtype        CSR INST_REG (STF_REG_CSR_  not written: Spike sets
-                  VL/VTYPE, stf_reg_def.hpp:  them with write_raw, which
-                  834-836); STFInst marks     is not logged
-                  vector by vl+vstart         (condor:riscv/
-                  operands (stf_inst.hpp:     vector_unit.cc:30-92)
-                  1384-1386)
+Fault-only-first  no dedicated record; new   with R, the trimmed vl as
+                  vl as CSR INST_REG          INTEGER reg 0xc20, logged
+                                              like vl below (condor:
+                                              riscv/v_ext_macros.h:
+                                              1387); without R, only
+                                              fewer element accesses
+vl / vtype        CSR INST_REG (STF_REG_CSR_  with R, INTEGER reg records
+                  VL/VTYPE, stf_reg_def.hpp:  0xc20/0xc21: set_vl writes
+                  834-836); STFInst marks     them with write_raw, which
+                  vector by vl+vstart         logs for vector_csr_t
+                  operands (stf_inst.hpp:     (condor:riscv/
+                  1384-1386)                  vector_unit.cc:20-21,
+                                              75-89; csrs.cc:67-70,
+                                              1593-1597); vtype only
+                                              when it changes (:32);
+                                              without R, absent
 VLEN              VLEN_CONFIG header record   not written ("TODO",
                                               stf_tracer.h:778)
 Vector reg data   full VLEN per record        value 0, typed INTEGER
@@ -534,6 +556,10 @@ All references are to `condor:riscv/stf_tracer.h` unless noted.
   (`condor:riscv/decode_macros.h:36-44`, `csrs.cc:69`,
   `vector_unit.cc:97`). So:
   - CSR writes become INTEGER registers numbered by the CSR address.
+    This includes vl and vtype (0xc20, 0xc21), written by vsetvl* and
+    by a fault-only-first trim through vector_csr_t::write_raw, which
+    logs (`csrs.cc:1593-1597`, `vector_unit.cc:75-89`,
+    `v_ext_macros.h:1387`).
   - Vector writes become INTEGER registers with value 0.
   - The vstatus marker becomes f0 = 0.
   All of these values are 64-bit `r.second.v[0]` only.
@@ -788,9 +814,9 @@ Corrections to the field breakdown:
 - Spike-STF writes no source records
   (`condor:riscv/stf_tracer.h:676-688`), so for Spike-STF traces the
   saving is zero.
-- Its destination log is also incomplete: vector values are 0,
-  vl/vtype are absent, and CSRs are mislabeled. A reader could not
-  rebuild source values from it.
+- Its destination log is also incomplete: vector values are 0, and
+  CSRs, including vl/vtype (logged only with R), are mislabeled
+  INTEGER. A reader could not rebuild source values from it.
 
 **H5. Confirmed.**
 - An opcode record is written for every dynamic instruction
@@ -930,8 +956,9 @@ are all [E]. Under "Measure", "-03" means UATF-03 (STF baseline) and
 - Gain: 2.0 B/inst uncompressed in the mix [D on E], about 9% of M+R;
   1.05-1.2x compressed.
 - Cost: the reader keeps a register-file model. Errors propagate.
-  Destination logging must be complete (CSR, vector, vl/vtype), which
-  Spike-STF does not do today.
+  Destination logging must be complete and correctly typed (CSR,
+  vector, vl/vtype), which Spike-STF does not do today: vl/vtype are
+  logged under R, but as INTEGER, like other CSRs.
 - Measure: -06.
 
 **O5. Model values.**
@@ -1048,3 +1075,43 @@ Primary sources, all read for this task:
 Number tags: [S], [D] and [E] are defined in the Summary. Every number
 in sections 1-8 carries one of them, or a file:line reference, which
 implies [S].
+
+## 10. Corrections
+
+Applied by P_UATF-01a (2026-11-30), from errors reported by P_UATF-02.
+Each was checked against source before it was applied.
+
+1. vl/vtype under Spike-STF (P_UATF-01a).
+   - Was: Spike-STF never writes vl/vtype, because Spike sets them with
+     write_raw, which is not logged.
+   - Now: vl and vtype are vector_csr_t, whose write_raw logs. With R,
+     vsetvl* and a fault-only-first vl trim emit them as INTEGER
+     register records numbered 0xc20/0xc21. vtype is logged only when
+     it changes. Without R they are absent.
+   - Source: `condor:riscv/csrs.cc:67-70, 1593-1597`,
+     `condor:riscv/vector_unit.cc:20-21, 32, 75-89`,
+     `condor:riscv/v_ext_macros.h:1387`,
+     `condor:riscv/encoding.h:3817-3818`.
+   - Changed: Summary (Spike-STF content); 2.1 CSR side effects; 2.2
+     fault-only-first and vl / vtype rows; 4.3 CSR bullet; H4; O4 cost.
+2. Required header records (P_UATF-01a).
+   - Was: table 1.2 marked ISA and INST_IEM "R*" (required by
+     STFWriter) and FORCE_PC "O". The header-order note did not list
+     them among the records the reader requires.
+   - Now: all three are R. The R* legend entry is removed, as no row
+     uses it. The header-order note lists them.
+   - Source: `lib/stf_reader.cpp:17-20`.
+3. TRANSACTION size (P_UATF-01a).
+   - Was: 18+ B.
+   - Now: 20+ B: descriptor 1, id 8, cycle delta 8, clock 1, metadata
+     count 2, then metadata elements and protocol data.
+   - Source: `stf-inc/stf_record_types.hpp:2848, 2855, 3066-3072`,
+     `stf-inc/stf_clock_id.hpp:17`.
+4. Spec versus library (P_UATF-01a).
+   - Was: COMMENT, PROCESS_ID_EXT, INST_REG and INST_MEM_ACCESS marked
+     "O" with no note.
+   - Now: marked "O(4)", with note (4): the published STF spec marks
+     them mandatory; stf_lib treats them as optional.
+   - Source: stf_lib side `lib/stf_reader.cpp:17-20`,
+     `lib/stf_reader_base.cpp:12-16`, `lib/stf_writer.cpp:36-146`;
+     spec side misc/uatf_survey.md section 16 (not re-read here).

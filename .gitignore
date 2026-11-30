@@ -24,5 +24,8 @@ runs/
 .claude/tmp/
 context-report.md
 
+# Claude Code personal settings (local permissions)
+.claude/settings.local.json
+
 # Local reference clones and builds, not part of this repo
 ext/stf_lib/
