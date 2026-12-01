@@ -2,7 +2,8 @@
 
 rm -f ho.md
 echo "We are resuming a session for the RVA23 Co-Design" > ho.md
-echo "Performance model ua-perf"                         >> ho.md
+echo "Performance model ua-perf" >> ho.md
+echo "This is session -$1"       >> ho.md
 # -------------------------------------------------------------
 echo "" >> ho.md
 echo "I have attached the following " >> ho.md

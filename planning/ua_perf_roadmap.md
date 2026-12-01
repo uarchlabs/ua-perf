@@ -444,7 +444,8 @@ Decided:
 - Target ISA: RVA23S64.
 - Performance model: ua-perf on Sparta.
 - Functional model: ua-spike, upstream Spike plus a uarchlabs patch
-  stack; Condor's BBV and checkpoint features ported without STF.
+  stack; Condor's BBV, ROI, warmup, STF writer and checkpoint features
+  ported.
 - Trace format: STF, through sparcians stf_lib; uatf abandoned
   (2026-11-30).
 - ISA data: aspenapi backed by riscv-opcodes, replacing Mavis.
@@ -531,3 +532,5 @@ is scheduled.
 | 2026-11-30 | POR deprecated and renamed                                  |
 |            | uarchlabs_perf_model_POR_deprecated.md, reference only.     |
 |            | Section 1 updated: this document is the plan.               |
+| 2026-11-30 | Section 14 corrected: Condor's STF writer is ported with    |
+|            | the BBV, ROI, warmup and checkpoint features.               |
