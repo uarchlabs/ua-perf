@@ -58,8 +58,8 @@ Rules:
 - **ua-spike:** pin only commits on a protected
   `patch-stack/ua-spike-<date>-upstream-<sha>` snapshot branch. ua-spike's
   `main` is force-pushed at each monthly rebase, so a commit that is only on
-  `main` can stop being fetchable. The monthly rebase (POR task B10) ends by
-  creating the snapshot and then moving this pin.
+  `main` can stop being fetchable. The monthly rebase (roadmap P_SPIKE-R1)
+  ends by creating the snapshot and then moving this pin.
 - **aspenapi:** pin commits on aspenapi's `main`.
 - **Together:** pin an aspenapi and a ua-spike that agree. aspenapi's
   riscv-opcodes pin must be the commit that ua-spike's `riscv/encoding.h`

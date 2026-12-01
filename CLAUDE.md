@@ -104,8 +104,10 @@ is kept at the root directory, but it is also considered a planning file.
     - planning/PROJECT_STATUS.md progress and status tracking
     - planning/CLOSED_TECH_DEBT.md - history of technical debt, now closed
     - planning/PA_PROJECT_INSTRUCTIONS.md - the expected communication style 
-- planning/uarchlabs_perf_model_POR.md - this is a working document which
-  describes the project plan and steps.
+- planning/ua_perf_roadmap.md - the development plan: milestones, tasks,
+  status and decisions.
+- planning/uarchlabs_perf_model_POR_deprecated.md - the former plan of
+  record. Deprecated, reference only, not updated.
 - ./templates - blank file template forms
     - These are also considered planning files.
 - ./pa_handoffs - recording of the pa session to session handoffs

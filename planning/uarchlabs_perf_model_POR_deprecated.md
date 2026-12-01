@@ -1,14 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0                        -->
 <!-- Copyright (c) 2026 Jeff Nye, uarchlabs.com                 -->
 <!-- SPDX-FileCopyrightText: 2026 Jeff Nye <jeff@uarchlabs.com> -->
-# RISC-V Performance Model — Plan of Record
+# RISC-V Performance Model — Plan of Record (DEPRECATED)
 ```
- FILE:    uarchlabs_perf_model_POR.md
+ FILE:    uarchlabs_perf_model_POR_deprecated.md
  SOURCE:  various
- STATUS:  STABLE
+ STATUS:  DEPRECATED
  UPDATED: 2026-11-30
  CONTACT: Jeff Nye
 ```
+
+> **Deprecated 2026-11-30. Reference only; not updated.** The plan is `planning/ua_perf_roadmap.md` (milestones, tasks, status and decisions). Material from this file is taken into the roadmap or the component specifications when needed. Citations "POR: <section>" and POR step IDs (A1-F5) elsewhere refer to this file.
 
 `ua-perf` is a parameterized performance model used for microarchitecture
 decision making and RTL correlation. The first microarchitecture target is
@@ -214,6 +216,8 @@ Correlation against pacino is designed in from the first pipeline, not added lat
 
 ## Roadmap
 
+> Superseded on 2026-11-29 by `planning/ua_perf_roadmap.md`, which holds the milestones, tasks and status. This section is kept as history and is no longer updated; its milestone and step IDs differ from the roadmap's (the roadmap's "Was" field maps each task to its step here).
+
 ```mermaid
 flowchart TB
   P1["1 · Foundations<br/>ua-spike on upstream, port BBV and checkpoints, STF writer<br/>Sparta skeleton: trace source to in-order retire, stats on"] -->|"Gate: arch tests pass on fork and one trace retires"| P2
@@ -227,6 +231,8 @@ flowchart TB
 Each phase ends at a gate that must pass before the next starts. The AspenAPI and generator work runs alongside phases 1 to 3, and trace generation with Condor's BBV support is usable from phase 1.
 
 ## Task sequence
+
+> Superseded on 2026-11-29 by `planning/ua_perf_roadmap.md`, which holds the milestones, tasks and status. This section is kept as history and is no longer updated; its milestone and step IDs differ from the roadmap's (the roadmap's "Was" field maps each task to its step here).
 
 Six component workstreams (A–F) run in parallel and converge at six integration milestones, M1–M6, which match roadmap phases 1–6. The final milestone is the finished product: a highly configurable RISC-V out-of-order model running both trace and execution-driven, with every component at its finished version.
 
@@ -374,3 +380,5 @@ Open questions:
 | 6 | 2026-11-30 | Own trace format (uatf) abandoned: the trace format is STF through stf_lib. Workstream C (C1–C5) dropped; B6 is the STF writer; D1 no longer waits on a trace library; the trace-format risk row removed; stf_lib added to licensing. |
 | 7 | 2026-11-30 | B6 ports Condor's `stf_tracer.h` and `stf_handler.h` for the STF writer; licensing updated to match. |
 | 8 | 2026-11-30 | B6 (STF writer port) follows B2 instead of B5: it hooks the execute loop as Condor does; moving it onto the library-mode record is decided with B5. Condor's STF output defects are corrected where Jeff decides. |
+| 9 | 2026-11-30 | Roadmap and Task sequence sections marked superseded by `planning/ua_perf_roadmap.md` (2026-11-29); kept as history. This document remains the source of rationale and design detail until each component specification exists. |
+| 10 | 2026-11-30 | Deprecated and renamed uarchlabs_perf_model_POR_deprecated.md: reference only, not updated. The plan is planning/ua_perf_roadmap.md. |

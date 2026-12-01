@@ -19,8 +19,13 @@ handed to the IA as one task file.
 
 This document holds milestones, tasks, status and decisions. It does not
 hold rationale or implementation detail; those belong in the component
-specification (planning) files. Until those files exist, the material is
-in planning/uarchlabs_perf_model_POR.md, cited as "POR: <section>".
+specification (planning) files.
+
+The former plan of record, planning/uarchlabs_perf_model_POR_deprecated.md
+(the POR), is deprecated as of 2026-11-30 and kept for reference only;
+it is not updated. This document is the plan. "POR: <section>" and the
+POR step IDs in "Was" refer to that file; material from it is taken
+into this document or a component specification when needed.
 
 Unforked third-party components are reference only and are not developed
 under this plan. Forked and uarchlabs components have their tasks here.
@@ -520,3 +525,9 @@ is scheduled.
 |            | writer port (was -006, no longer needs library mode),       |
 |            | checkpoint port -004->-005, library-mode API -005->-006.    |
 |            | STF output equals Condor's except DE-approved corrections.  |
+| 2026-11-30 | Section 1: this document supersedes the POR's Roadmap and   |
+|            | Task sequence sections; the POR keeps rationale and design  |
+|            | detail until the component specifications exist.            |
+| 2026-11-30 | POR deprecated and renamed                                  |
+|            | uarchlabs_perf_model_POR_deprecated.md, reference only.     |
+|            | Section 1 updated: this document is the plan.               |

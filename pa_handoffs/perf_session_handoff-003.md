@@ -91,6 +91,10 @@ P_SPIKE-008  ua-spike specification         Needs P_SPIKE-004, -006, -007
 
 ### Other
 
+- The POR is deprecated and renamed
+  planning/uarchlabs_perf_model_POR_deprecated.md: reference only, not
+  updated. planning/ua_perf_roadmap.md is the plan. "POR, <section>"
+  below refers to the deprecated file.
 - Workloads (roadmap section 14): riscv-tests benchmarks (scalar and
   vector), four RVV kernels, Dhrystone, CoreMark, CoreMark-PRO; bare
   metal with no proxy kernel, only the C library functions needed;
@@ -202,9 +206,11 @@ Minor items, no debt numbers:
   planning/ua_perf_roadmap.md
     -- created; restructured; uatf removed; tasks in numeric order;
        ua-spike Condor ports first
-  planning/uarchlabs_perf_model_POR.md
+  planning/uarchlabs_perf_model_POR.md, renamed
+  planning/uarchlabs_perf_model_POR_deprecated.md
     -- STF replaces uatf; workstream C dropped; B6 STF writer port
-       after B2; licensing; header FILE field fixed
+       after B2; licensing; header FILE field fixed; then deprecated:
+       reference only, not updated; the roadmap is the plan
   planning/PROJECT_STATUS.md
     -- Abandoned Work section; TD-01 removed
   planning/CLOSED_TECH_DEBT.md
