@@ -94,15 +94,16 @@ P_FLOW-002.
 M1 and M2 were removed (section 8).
 
 ### [ ] M3  ISA data for UPT
-- Tasks:   P_ASPEN-010, P_ASPEN-005, P_ASPEN-006, P_ASPEN-007
+- Tasks:   P_ASPEN-005, P_ASPEN-006, P_ASPEN-007, P_ASPEN-008
 - Gate:    The generated decoder covers every RVA23S64 encoding and agrees
            with the reference evaluator in CI.
 
 ### [ ] M4  ua-spike writes STF
-- Tasks:   P_SPIKE-008, P_SPIKE-003, P_SPIKE-004, P_SPIKE-005, P_SPIKE-006,
-           P_SPIKE-007
+- Tasks:   P_SPIKE-003, P_SPIKE-004, P_SPIKE-005, P_SPIKE-006, P_SPIKE-007,
+           P_SPIKE-008
 - Gate:    ua-spike writes STF equal to Condor's Spike-STF on the same
-           workload; BBVs and checkpoint restores match Condor's build.
+           workload except the DE-approved corrections; BBVs and
+           checkpoint restores match Condor's build.
 
 ### [ ] M5  Region library
 - Tasks:   P_FLOW-001, P_FLOW-002, P_FLOW-003, P_FLOW-004, P_FLOW-005,
@@ -115,7 +116,7 @@ M1 and M2 were removed (section 8).
 - Gate:    UPT runs the region library and reports SimPoint-weighted IPC
            per workload; a subset runs in CI.
 
-Not in a milestone: P_ASPEN-008, P_ASPEN-009.
+Not in a milestone: P_ASPEN-009, P_ASPEN-010.
 
 ## 7. Index
 
@@ -125,18 +126,18 @@ Not in a milestone: P_ASPEN-008, P_ASPEN-009.
 | 2  | P_ASPEN-002 | Layer schema v1                            | [x]    |
 | 3  | P_ASPEN-003 | Python library and merged database         | [x]    |
 | 4  | P_ASPEN-004 | Operand-pattern catalogue                  | [x]    |
-| 5  | P_ASPEN-010 | aspenapi specification                     | [ ]    |
-| 6  | P_ASPEN-005 | RVA23S64 scalar and privileged layer data  | [ ]    |
-| 7  | P_ASPEN-006 | Model generator and run-time C++ API       | [ ]    |
-| 8  | P_ASPEN-007 | Vector layer data                          | [ ]    |
+| 5  | P_ASPEN-005 | RVA23S64 scalar and privileged layer data  | [ ]    |
+| 6  | P_ASPEN-006 | Model generator and run-time C++ API       | [ ]    |
+| 7  | P_ASPEN-007 | Vector layer data                          | [ ]    |
+| 8  | P_ASPEN-008 | aspenapi specification                     | [ ]    |
 | 9  | P_SPIKE-001 | Create ua-spike repo                       | [x]    |
 | 10 | P_SPIKE-002 | Compliance CI                              | [x]    |
-| 11 | P_SPIKE-008 | ua-spike specification                     | [ ]    |
-| 12 | P_SPIKE-003 | BBV, ROI and warmup port                   | [ ]    |
-| 13 | P_SPIKE-004 | Checkpoint port                            | [ ]    |
-| 14 | P_SPIKE-005 | Library-mode API                           | [ ]    |
-| 15 | P_SPIKE-006 | STF writer                                 | [ ]    |
-| 16 | P_SPIKE-007 | Checkpoint gaps                            | [ ]    |
+| 11 | P_SPIKE-003 | BBV, ROI and warmup port                   | [ ]    |
+| 12 | P_SPIKE-004 | STF writer port                            | [ ]    |
+| 13 | P_SPIKE-005 | Checkpoint port                            | [ ]    |
+| 14 | P_SPIKE-006 | Library-mode API                           | [ ]    |
+| 15 | P_SPIKE-007 | Checkpoint gaps                            | [ ]    |
+| 16 | P_SPIKE-008 | ua-spike specification                     | [ ]    |
 | 17 | P_FLOW-001  | Flow sketch                                | [ ]    |
 | 18 | P_FLOW-002  | Flow definition                            | [ ]    |
 | 19 | P_FLOW-003  | Toolchain selection and install            | [ ]    |
@@ -147,8 +148,8 @@ Not in a milestone: P_ASPEN-008, P_ASPEN-009.
 | 24 | P_PERF-001  | ua-perf specification                      | [ ]    |
 | 25 | P_UPT-001   | UPT skeleton                               | [ ]    |
 | 26 | P_UPT-002   | UPT in-order baseline and reports          | [ ]    |
-| 27 | P_ASPEN-008 | pacino decode generator                    | [ ]    |
-| 28 | P_ASPEN-009 | Custom-instruction path                    | [ ]    |
+| 27 | P_ASPEN-009 | pacino decode generator                    | [ ]    |
+| 28 | P_ASPEN-010 | Custom-instruction path                    | [ ]    |
 
 ## 8. Trace format
 
@@ -162,7 +163,7 @@ misc/stf_survey.md.
 ## 9. aspenapi
 
 ISA data for ua-perf and pacino, backed by riscv-opcodes. Specification:
-P_ASPEN-010 output.
+P_ASPEN-008 output.
 
 ### [x] P_ASPEN-001  Create aspenapi repo
 - Scope:   Create uarchlabs/aspenapi from the Aspen data structures and
@@ -195,21 +196,12 @@ P_ASPEN-010 output.
 - Was:     A9
 - Record:  2026-11-27, aspenapi 6df2a1b (POR history v5). Follow-on:
            271 masked vector vd = v0 cases handed to pacino RTL work,
-           needed by P_ASPEN-008.
-
-### [ ] P_ASPEN-010  aspenapi specification
-- Scope:   Specification of aspenapi as built and as planned: data
-           sources, layer, library, generators, run-time API, CI checks.
-           Written from POR: ISA data and the aspenapi repo.
-- Output:  planning/aspenapi_spec.md (DE approval required).
-- Needs:   --
-- Was:     (new)
-- Record:
+           needed by P_ASPEN-009.
 
 ### [ ] P_ASPEN-005  RVA23S64 scalar and privileged layer data
 - Scope:   Layer data for the RVA23S64 scalar and privileged extensions.
 - Output:  Scalar layer complete, CI green.
-- Needs:   P_ASPEN-004, P_ASPEN-010
+- Needs:   P_ASPEN-004
 - Was:     A4
 - Record:
 
@@ -228,14 +220,24 @@ P_ASPEN-010 output.
 - Was:     A7
 - Record:
 
-### [ ] P_ASPEN-008  pacino decode generator
+### [ ] P_ASPEN-008  aspenapi specification
+- Scope:   Specification of aspenapi as built through P_ASPEN-007, and
+           as planned for P_ASPEN-009 and P_ASPEN-010: data sources,
+           layer, library, generators, run-time API, CI checks. Written
+           from POR: ISA data and the aspenapi repo.
+- Output:  planning/aspenapi_spec.md (DE approval required).
+- Needs:   P_ASPEN-007
+- Was:     (new)
+- Record:
+
+### [ ] P_ASPEN-009  pacino decode generator
 - Scope:   Generated SystemVerilog decode tables for pacino.
 - Output:  ua-perf and pacino decode tables agree, checked in CI.
 - Needs:   P_ASPEN-006, P_ASPEN-004 follow-on resolved in pacino
 - Was:     A6
 - Record:
 
-### [ ] P_ASPEN-009  Custom-instruction path
+### [ ] P_ASPEN-010  Custom-instruction path
 - Scope:   Path for adding a custom instruction to ua-spike, aspenapi and
            pacino.
 - Output:  One custom instruction flows to ua-spike, ua-perf and pacino.
@@ -263,27 +265,29 @@ output.
 - Was:     B9
 - Record:  2026-11-26, CI green (POR history v4)
 
-### [ ] P_SPIKE-008  ua-spike specification
-- Scope:   Specification of ua-spike as built and as planned: repository
-           and patch-stack structure, ported features, library-mode API,
-           STF writer, checkpoint contents, compliance CI, rebase
-           process. Written from POR: Functional model work and the
-           ua-spike repo.
-- Output:  planning/ua_spike_spec.md (DE approval required).
-- Needs:   --
-- Was:     (new)
-- Record:
-
 ### [ ] P_SPIKE-003  BBV, ROI and warmup port
-- Scope:   Port Condor's BBV generation, ROI and warmup features, without
-           STF.
+- Scope:   Port Condor's BBV generation, ROI and warmup features onto a
+           neutral instruction counter object that the STF port
+           (P_SPIKE-004) also uses.
 - Output:  BBVs and ROI counts match Condor's build on reference
            workloads.
-- Needs:   P_SPIKE-002, P_SPIKE-008
+- Needs:   P_SPIKE-002
 - Was:     B2
 - Record:
 
-### [ ] P_SPIKE-004  Checkpoint port
+### [ ] P_SPIKE-004  STF writer port
+- Scope:   Port Condor's STF trace generation (stf_tracer.h,
+           stf_handler.h) onto ua-spike on stf_lib, hooked into the
+           execute loop as Condor does, for whole runs and for regions.
+           Condor's output defects are corrected where the DE decides
+           (perf_session_handoff-003.md).
+- Output:  STF equal to Condor's Spike-STF on the same workload except
+           the DE-approved corrections, each covered by a test.
+- Needs:   P_SPIKE-003
+- Was:     B6
+- Record:
+
+### [ ] P_SPIKE-005  Checkpoint port
 - Scope:   Port Condor's checkpoint save and restore.
 - Output:  Restores match Condor's build; commit logs equal with and
            without checkpoint and restore.
@@ -291,21 +295,14 @@ output.
 - Was:     B3
 - Record:
 
-### [ ] P_SPIKE-005  Library-mode API
+### [ ] P_SPIKE-006  Library-mode API
 - Scope:   API that steps one hart one instruction and returns an
-           instruction record.
+           instruction record; decide whether the STF writer moves onto
+           that record.
 - Output:  Library plus example driver whose commit log equals
            spike --log-commits.
-- Needs:   P_SPIKE-004
-- Was:     B5
-- Record:
-
-### [ ] P_SPIKE-006  STF writer
-- Scope:   Write STF from ua-spike, for whole runs and for regions, by
-           porting Condor's stf_tracer.h and stf_handler.h on stf_lib.
-- Output:  STF content equal to Condor's Spike-STF on the same workload.
 - Needs:   P_SPIKE-005
-- Was:     B6
+- Was:     B5
 - Record:
 
 ### [ ] P_SPIKE-007  Checkpoint gaps
@@ -313,8 +310,20 @@ output.
            reservation.
 - Output:  Checkpoint, restore and compare commit logs, including RVV
            code.
-- Needs:   P_SPIKE-004
+- Needs:   P_SPIKE-005
 - Was:     B4
+- Record:
+
+### [ ] P_SPIKE-008  ua-spike specification
+- Scope:   Specification of ua-spike as built after the ports, and as
+           planned for the UPE work (section 15): repository and
+           patch-stack structure, ported features, library-mode API, STF
+           writer, checkpoint contents, compliance CI, rebase process.
+           Written from POR: Functional model work and the ua-spike
+           repo.
+- Output:  planning/ua_spike_spec.md (DE approval required).
+- Needs:   P_SPIKE-004, P_SPIKE-006, P_SPIKE-007
+- Was:     (new)
 - Record:
 
 ## 11. Flow
@@ -372,7 +381,7 @@ output.
            checkpoints, warmup, STF per region with weights.
 - Output:  Region set and STF files for one workload, reproducible by
            script.
-- Needs:   P_FLOW-002, P_FLOW-005, P_SPIKE-004, P_SPIKE-006
+- Needs:   P_FLOW-002, P_FLOW-005, P_SPIKE-004, P_SPIKE-005
 - Was:     F1, trace-mode part of F2
 - Record:
 
@@ -499,3 +508,15 @@ is scheduled.
 | 2026-11-30 | TD-01 closed. P_SPIKE-006 scope matches the POR: STF        |
 |            | through stf_lib, Condor's code ported or new.               |
 | 2026-11-30 | P_SPIKE-006 ports Condor's stf_tracer.h and stf_handler.h.  |
+| 2026-11-30 | ua-spike tasks in numeric order: P_SPIKE-008 (ua-spike      |
+|            | specification) moves after P_SPIKE-007 and is written from  |
+|            | the completed ports; P_SPIKE-003 no longer needs it.        |
+| 2026-11-30 | aspenapi tasks in numeric order: the specification          |
+|            | (P_ASPEN-010) is now P_ASPEN-008, after P_ASPEN-007, and no |
+|            | longer blocks P_ASPEN-005; pacino decode generator          |
+|            | 008->009; custom-instruction path 009->010. No task files   |
+|            | existed for them.                                           |
+| 2026-11-30 | ua-spike Condor ports grouped first: P_SPIKE-004 is the STF |
+|            | writer port (was -006, no longer needs library mode),       |
+|            | checkpoint port -004->-005, library-mode API -005->-006.    |
+|            | STF output equals Condor's except DE-approved corrections.  |

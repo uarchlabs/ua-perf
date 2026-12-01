@@ -129,7 +129,7 @@ New code goes in new files, with thin hooks in `execute.cc`, `processor.cc` and 
 **Stack 3: performance-model support**
 
 - **Library-mode API:** our model owns the loop and steps one hart one instruction at a time. Each step returns a record: PC, encoding, registers and values, memory address/size/data, exception or interrupt, CSR side effects.
-- **Trace writer:** writes STF through stf_lib from that same record, so trace and execution-driven runs see identical data.
+- **Trace writer:** Condor's STF writer, ported in B6 and hooked into the execute loop as Condor does. Whether it moves onto the library-mode record, so trace and execution-driven runs see identical data, is decided with B5.
 - **Wrong-path support:** no decode-only step; real wrong-path execution from the start, because wrong-path effects are where the numbers earn trust. An undo log that records old values of registers, CSRs and memory before each write and rolls back youngest-first on flush. Plus `step_at(pc)` to steer fetch.
 - **Store buffer (required):** per-hart pending stores, drained when the model says, with load forwarding. Multicore studies need exact store timing, so stores become visible to other harts only when our store buffer drains them. Wrong-path stores stay in the buffer and are dropped on flush, so they never reach memory.
 
@@ -264,7 +264,7 @@ Step IDs (A1, B3, …) are used in the **Needs** columns below. A step can start
 | B3 | Port Condor's checkpoints: save and restore, UART state, SIGUSR1 async checkpoints, checkpoints at an instruction count or NOP macro; adapt Condor's tests and Linux boot scripts | Restores match Condor's build; commit logs equal with and without checkpoint and restore | B2 | [ ] |
 | B4 | Checkpoint gaps: vector registers, ELF symbols, LR/SC reservation | Checkpoint, restore and compare commit logs, including RVV code | B3 | [ ] |
 | B5 | Library-mode API: step one hart one instruction, returning the instruction record | Library plus example driver; its commit log equals `spike --log-commits` | B3 | [ ] |
-| B6 | STF trace writer on the instruction record: port Condor's `stf_tracer.h` and `stf_handler.h`, on stf_lib | STF traces written for SimPoint regions | B5 | [ ] |
+| B6 | STF trace writer: port Condor's `stf_tracer.h` and `stf_handler.h` on stf_lib, hooked into the execute loop as Condor does; Condor's output defects corrected where Jeff decides | STF traces written for SimPoint regions, equal to Condor's except the approved corrections | B2 | [ ] |
 | B7 | Store buffer: per-hart pending stores, drain on model command, load forwarding | Model-timed store visibility; multicore litmus tests pass under RVWMO | B5 | [ ] |
 | B8 | Undo log for registers, CSRs and memory; `step_at(pc)`; wrong-path traps, CSR writes, MMIO and host calls held back | Run with wrong-path execution and flushes ends in the same architectural state as without | B5, B7 | [ ] |
 | B9 | Compliance CI: upstream's ci-tests regression, plus every riscv-tests RV64 ISA test with exit codes and commit logs compared against stock upstream at our base, on every push | Guard running from B1 onward; done 2026-11-26, 371 tests, CI green | B1 | [x] |
@@ -373,3 +373,4 @@ Open questions:
 | 5 | 2026-11-27 | uarchlabs/ua-perf created with CI green, pinning aspenapi at e6d1ecc and ua-spike at ca279a6 on its first snapshot branch, with CI that checks every pin stays fetchable and runs aspenapi's checks against the pinned ua-spike. A9 done (aspenapi 6df2a1b): the catalogue was reviewed against the spec, Spike and pacino's decode RTL, and the one disagreement, 271 masked vector instructions with vd = v0 that pacino decodes as legal, went to the pacino RTL work. |
 | 6 | 2026-11-30 | Own trace format (uatf) abandoned: the trace format is STF through stf_lib. Workstream C (C1–C5) dropped; B6 is the STF writer; D1 no longer waits on a trace library; the trace-format risk row removed; stf_lib added to licensing. |
 | 7 | 2026-11-30 | B6 ports Condor's `stf_tracer.h` and `stf_handler.h` for the STF writer; licensing updated to match. |
+| 8 | 2026-11-30 | B6 (STF writer port) follows B2 instead of B5: it hooks the execute loop as Condor does; moving it onto the library-mode record is decided with B5. Condor's STF output defects are corrected where Jeff decides. |

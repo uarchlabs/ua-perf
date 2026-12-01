@@ -45,8 +45,8 @@ PLAN  CLOSED_TECH_DEBT.md               1b48adf81ffc
 PLAN  PA_PROJECT_INSTRUCTIONS.md        86a789a37534
 PLAN  PROJECT_CORE.md                   40423ffe08da
 PLAN  PROJECT_STATUS.md                 cc7ce89d66cb
-PLAN  uarchlabs_perf_model_POR.md       3e9ec2015fb6
-PLAN  ua_perf_roadmap.md                d8d26b53c3ad
+PLAN  uarchlabs_perf_model_POR.md       9aee56fdf8c2
+PLAN  ua_perf_roadmap.md                3a63b0e65862
 UNKN  CLAUDE.md                         5134be92de8a
 EOF
 
