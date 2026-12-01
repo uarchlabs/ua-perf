@@ -20,7 +20,7 @@
 Task:   [x] experiment  [ ] implementation  [ ] debug
         [ ] cleanup     [ ] testbench       [ ] verification
 Mode:   [x] automated   [ ] manual          [ ] interactive
-Status: [ ] in-progress [x] complete        [ ] abandoned
+Status: [ ] in-progress [ ] complete        [x] abandoned
 
 # Task Overview
 
