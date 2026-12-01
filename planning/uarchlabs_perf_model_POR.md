@@ -3,10 +3,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Jeff Nye <jeff@uarchlabs.com> -->
 # RISC-V Performance Model — Plan of Record
 ```
- FILE:    CLOSED_TECH_DEBT.md
+ FILE:    uarchlabs_perf_model_POR.md
  SOURCE:  various
  STATUS:  STABLE
- UPDATED: 2026-11-27
+ UPDATED: 2026-11-30
  CONTACT: Jeff Nye
 ```
 
@@ -24,11 +24,11 @@ decision making and RTL correlation. The first microarchitecture target is
       trace mode only executes the correct path, while execution mode
       will show the effects of execution along the wrong path due to 
       branch misprediction
-- `uatf` is the trace file format (Uarchlabs Trace Format)
-    - `uatf` files are emitted from `ua-spike`
+- STF (sparcians stf_lib) is the trace file format
+    - STF files are emitted from `ua-spike`
 - `ua-spike` is an instrumented version of the Spike golden reference
-  model. The instrumentation creates `uatf` files 
-- `ua-perf-trace` is driven from `uatf` files
+  model. The instrumentation creates STF files
+- `ua-perf-trace` is driven from STF files
 - `ua-perf-exe` is driven from RISC-V elfs in execution mode.
 - Instruction representation within `ua-perf` is through the aspenapi library
 - aspenapi is backed by `riscv-opcodes`
@@ -40,7 +40,7 @@ The purpose of `UPT` is rapid iteration over microarchitecture variations suppor
 The purposes of `UPE` are validation of the trace model's predicted performance
 and RTL correlation as well as measuring wrong path effects.
 
-In practice, parameters are modified, an input uatf set is selected from
+In practice, parameters are modified, an input trace set is selected from
 a prepared library, and the set of metrics that will be reported are 
 selected. This constitutes a "study". The study is run on ua-perf with
 a setting determining whether `UPE` or `UPT` are used.
@@ -65,7 +65,7 @@ The driving use case is pacino.
 | Area | Decision |
 | --- | --- |
 | Performance model | `ua-perf`, co-design development  |
-| Trace format | `uatf` high compression, high performance file i/o |
+| Trace format | STF, read and written with [sparcians/stf_lib](https://github.com/sparcians/stf_lib); our own format was abandoned on 2026-11-30 |
 | Functional model | [ua-spike](https://github.com/uarchlabs/ua-spike): forked [Spike](https://github.com/riscv-software-src/riscv-isa-sim) plus a uarchlabs patch stack, with SimPoint, checkpoint, ROI and warmup features ported |
 | Instruction access | `AspenApi` backed by `riscv-opcodes` |
 | Simulation framework | [Sparta (sparcians/map)](https://github.com/sparcians/map) for boot-strap, later replaced with co-design |
@@ -75,7 +75,7 @@ The driving use case is pacino.
 ```mermaid
 flowchart TB
   W["Workloads<br/>ELF executables, SimPoint regions"] --> F["Functional model<br/>ua-spike: upstream Spike + Condor features<br/>Library-mode stepping API<br/>BBV, ROI, checkpoints, warmup<br/>Wrong-path undo log"]
-  F -- writes traces --> T["Trace files<br/>Per-field streams"]
+  F -- writes traces --> T["Trace files<br/>STF, stf_lib"]
   F -- live stepping --> S["Instruction source<br/>Trace replay or live stepping, one record"]
   T --> S
   A["AspenAPI<br/>riscv-opcodes + layer<br/>Uop and fusion rules"] --> DT
@@ -129,7 +129,7 @@ New code goes in new files, with thin hooks in `execute.cc`, `processor.cc` and 
 **Stack 3: performance-model support**
 
 - **Library-mode API:** our model owns the loop and steps one hart one instruction at a time. Each step returns a record: PC, encoding, registers and values, memory address/size/data, exception or interrupt, CSR side effects.
-- **Trace writer:** writes our trace format from that same record, so trace and execution-driven runs see identical data.
+- **Trace writer:** writes STF through stf_lib from that same record, so trace and execution-driven runs see identical data.
 - **Wrong-path support:** no decode-only step; real wrong-path execution from the start, because wrong-path effects are where the numbers earn trust. An undo log that records old values of registers, CSRs and memory before each write and rolls back youngest-first on flush. Plus `step_at(pc)` to steer fetch.
 - **Store buffer (required):** per-hart pending stores, drained when the model says, with load forwarding. Multicore studies need exact store timing, so stores become visible to other harts only when our store buffer drains them. Wrong-path stores stay in the buffer and are dropped on flush, so they never reach memory.
 
@@ -180,55 +180,13 @@ The language was a human-efficiency tool. With LLM-written data and code, the va
 
 **Mavis features we do not carry forward:** run-time JSON loading and trie construction; per-instruction factories and form, extractor and context registries; templated custom instruction types; multiple ISA contexts, pseudo-instruction builders and trace-specific extractors.
 
-## Trace format (replacing STF)
+## Trace format
 
-We replace STF with our own chunked, field-per-stream trace format. From a code review of [stf_lib](https://github.com/sparcians/stf_lib) (commit of 2026-09-28), we estimate files 3–10× smaller with register and memory data, writing 2–5× faster and reading 5–20× faster. These are estimates from the code, not measurements.
+The trace format is STF, read and written with [stf_lib](https://github.com/sparcians/stf_lib). ua-spike writes STF; ua-perf in trace mode reads it.
 
-### Why STF leaves room
+A replacement format (uatf) was studied and abandoned on 2026-11-30. Its estimated size gains came from rebuilding addresses and values from state the reader carries from instruction to instruction. Region and filtered tracing, which STF supports, breaks that state at every region start, and the cost of restoring it was in none of the estimates. The record is in PROJECT_STATUS.md, Abandoned Work.
 
-STF writes each instruction as separate records, each with a 1-byte type tag and fixed-width fields, compressed with zstd level 3 in independent chunks of 100,000 instructions.
-
-| STF record | Bytes | Notes |
-| --- | --- | --- |
-| Opcode, 32-bit / 16-bit | 5 / 3 | PC is implied |
-| Register, per operand | 12 | Register number 2, operand type 1, value always 8 |
-| Memory access | 14 | Address 8, size 2, attributes 2, type 1 |
-| Memory content | 9 | Always 8 bytes, even for a byte load |
-| Branch target | 9 | Full 64-bit target |
-
-A typical load with two sources and one destination is about 64 bytes before compression.
-
-**Size: 3–10× with register and memory data, 2–4× instruction-only.**
-
-- Source register values are redundant: each equals the last value written to that register, so the reader can rebuild them. That is about two-thirds of register bytes.
-- The opcode is repeated per dynamic instruction; a per-chunk table of static instructions leaves only branch outcomes and indirect targets in the stream.
-- Interleaved fields hide patterns from zstd; field-per-stream layouts with deltas are a known win in trace compression.
-- Addresses and values are predictable per PC: stride deltas turn most 8-byte addresses into 0–2 bytes.
-- Fixed widths waste bytes: 8-byte memory content always, 4 bytes of size and attributes per access.
-- zstd settings are conservative (level 3, reset per chunk, no dictionary); tuning adds perhaps 10–30%, minor next to the above.
-
-**Writing: 2–5× in the library, less end to end.**
-
-- Every field goes through a virtual `fwrite_` with a bounds check and copy: about 15 calls for a 64-byte load.
-- Compression runs on one background thread with one chunk in flight, capping output at a few million instructions per second at zstd level 3 (very roughly 300–500 MB/s per core).
-- Less raw data means proportionally less compression work.
-- End-to-end trace generation is bounded by Spike's own speed; profile a Spike-STF run before counting on the full gain.
-
-**Reading: 5–20× in the library.**
-
-- Each record becomes a pool-allocated object built through a factory, unpacked field by field through virtual reads, and filed in a per-instruction map of vectors.
-- Decompression runs on one thread, one chunk ahead, although chunks are independent.
-- Field-per-stream data decodes in tight loops into plain arrays, leaving zstd and memory bandwidth as the limits.
-- The timing model runs far slower than any reader, so read speed matters most for trace tools and for many sweep jobs sharing storage, where smaller files help more.
-
-### Our format
-
-- **Chunks:** independent, indexed for random access and SimPoint region starts; kept from STF's design.
-- **Static instruction table per chunk:** PC to encoding and AspenAPI instruction ID.
-- **Dynamic streams, one per field:** branch outcomes, indirect targets, memory addresses as per-PC deltas, memory sizes, exceptions and interrupts as events.
-- **Optional value stream:** register and memory values, with a register snapshot at each chunk start. The timing model mostly needs addresses and branch outcomes; values serve value-dependent timing and RTL checks. The stream can carry per-instruction source operand values for the unit classes whose latency depends on values (multiply, divide, possibly FP), so trace mode uses the same latency models; without them those units fall back to their fixed latency.
-- **Parallel compression and decompression** across chunks.
-- **One writer for both modes:** the trace writer and the live execution-driven source share the same record, so trace and live runs see identical data.
+STF reference: misc/stf_survey.md, which also lists the Spike-STF defects a reader must handle (CSRs and vl/vtype logged as integer registers, vstart logged on every vector instruction, a placeholder opcode after an interrupt).
 
 ## RTL correlation and parameter studies
 
@@ -258,7 +216,7 @@ Correlation against pacino is designed in from the first pipeline, not added lat
 
 ```mermaid
 flowchart TB
-  P1["1 · Foundations<br/>ua-spike on upstream, port BBV and checkpoints, trace format v1<br/>Sparta skeleton: trace source to in-order retire, stats on"] -->|"Gate: arch tests pass on fork and one trace retires"| P2
+  P1["1 · Foundations<br/>ua-spike on upstream, port BBV and checkpoints, STF writer<br/>Sparta skeleton: trace source to in-order retire, stats on"] -->|"Gate: arch tests pass on fork and one trace retires"| P2
   P2["2 · First correlation<br/>Event schema agreed with the RTL team<br/>Simple pipe diffed against one micro-benchmark"] -->|"Gate: diff tool reports per-stage deltas"| P3
   P3["3 · Out-of-order core<br/>Add units one at a time, correlating each<br/>AspenAPI-generated decoder replaces placeholder decode"] -->|"Gate: core within agreed error of RTL on micro-benchmarks"| P4
   P4["4 · Execution-driven<br/>Library-mode API and live stepping source<br/>Real wrong-path execution with the undo log"] -->|"Gate: trace and exec timing match on the same region"| P5
@@ -276,12 +234,12 @@ Step IDs (A1, B3, …) are used in the **Needs** columns below. A step can start
 
 | Milestone | Steps it needs | What it proves |
 | --- | --- | --- |
-| M1 Foundations | A1–A3, B1–B3, B5, B6, B9, C1–C3, D1, F1 | An STF-free fork writes our traces from SimPoint regions; an in-order Sparta skeleton retires them |
+| M1 Foundations | A1–A3, B1–B3, B5, B6, B9, D1, F1 | The fork writes STF traces from SimPoint regions; an in-order Sparta skeleton retires them |
 | M2 First correlation | D2, E1–E3 | The simple pipeline and RTL emit the same events; the diff tool reports per-stage deltas |
 | M3 Out-of-order core | A4–A6, A9, D3, D4, E4 | The OoO core, decoded by AspenAPI-generated tables, is within agreed error of RTL on micro-benchmarks |
 | M4 Execution-driven | B4, B7, B8, D5 | Execution-driven runs with real wrong-path execution; trace and execution runs match on the correct path |
-| M5 Memory and multicore | A7, C4, D6, D7, E5, F2 | Memory hierarchy and multicore with model-timed stores; memory events correlate on SimPoint regions |
-| M6 Studies at scale | A8, C5, D8, F3–F5 | The first full parameter study completes with SimPoint-weighted results |
+| M5 Memory and multicore | A7, D6, D7, E5, F2 | Memory hierarchy and multicore with model-timed stores; memory events correlate on SimPoint regions |
+| M6 Studies at scale | A8, D8, F3–F5 | The first full parameter study completes with SimPoint-weighted results |
 
 ### A. AspenAPI and generator (owner: Jeff)
 
@@ -306,7 +264,7 @@ Step IDs (A1, B3, …) are used in the **Needs** columns below. A step can start
 | B3 | Port Condor's checkpoints: save and restore, UART state, SIGUSR1 async checkpoints, checkpoints at an instruction count or NOP macro; adapt Condor's tests and Linux boot scripts | Restores match Condor's build; commit logs equal with and without checkpoint and restore | B2 | [ ] |
 | B4 | Checkpoint gaps: vector registers, ELF symbols, LR/SC reservation | Checkpoint, restore and compare commit logs, including RVV code | B3 | [ ] |
 | B5 | Library-mode API: step one hart one instruction, returning the instruction record | Library plus example driver; its commit log equals `spike --log-commits` | B3 | [ ] |
-| B6 | Trace writer on the instruction record | Our traces written for SimPoint regions | B5, C2 | [ ] |
+| B6 | STF trace writer on the instruction record: port Condor's `stf_tracer.h` and `stf_handler.h`, on stf_lib | STF traces written for SimPoint regions | B5 | [ ] |
 | B7 | Store buffer: per-hart pending stores, drain on model command, load forwarding | Model-timed store visibility; multicore litmus tests pass under RVWMO | B5 | [ ] |
 | B8 | Undo log for registers, CSRs and memory; `step_at(pc)`; wrong-path traps, CSR writes, MMIO and host calls held back | Run with wrong-path execution and flushes ends in the same architectural state as without | B5, B7 | [ ] |
 | B9 | Compliance CI: upstream's ci-tests regression, plus every riscv-tests RV64 ISA test with exit codes and commit logs compared against stock upstream at our base, on every push | Guard running from B1 onward; done 2026-11-26, 371 tests, CI green | B1 | [x] |
@@ -314,19 +272,13 @@ Step IDs (A1, B3, …) are used in the **Needs** columns below. A step can start
 
 ### C. Trace format library
 
-| Step | Task | Outcome | Needs | Done |
-| --- | --- | --- | --- | --- |
-| C1 | Write the format spec: chunks and index, static instruction table, per-field streams, optional value stream with register snapshots and per-instruction source values, versioning | Spec v1 | — | [ ] |
-| C2 | Writer and reader library, single-threaded, with round-trip tests | Library v1 | C1 | [ ] |
-| C3 | Benchmark against STF on sample workloads: file size, write speed, read speed | Measured gains; go/no-go on further tuning | C2, B6 | [ ] |
-| C4 | Per-PC address deltas, value prediction, parallel compression and decompression | Library v1.1 meeting the size and speed targets | C3 | [ ] |
-| C5 | Command-line tools: dump, statistics, region extract | Trace tools | C2 | [ ] |
+Removed 2026-11-30: the trace format is STF (stf_lib). Steps C1–C5 are dropped and their IDs are not reused.
 
 ### D. Timing model on Sparta
 
 | Step | Task | Outcome | Needs | Done |
 | --- | --- | --- | --- | --- |
-| D1 | Project skeleton in uarchlabs/ua-perf: Sparta tree, parameters, reports, CI; instruction-source interface with a trace backend; placeholder decode | A trace retires through an in-order pipeline with an IPC report | C2 | [ ] |
+| D1 | Project skeleton in uarchlabs/ua-perf: Sparta tree, parameters, reports, CI; instruction-source interface with an STF backend (stf_lib); placeholder decode | An STF trace retires through an in-order pipeline with an IPC report | — | [ ] |
 | D2 | Correlation event logger emitting the shared schema | Model writes event files | D1, E1 | [ ] |
 | D3 | Out-of-order core, one unit at a time: fetch and branch prediction, decode and uops, rename, dispatch, issue queues, execute pipes with per-unit latency models, move and zero-idiom elimination as parameters, LSU, ROB and retire, flush | Each unit unit-tested and correlated on its micro-benchmarks | D2, E4 | [ ] |
 | D4 | Replace placeholder decode with the AspenAPI-generated decoder | No hand-written decode left | A5, D3 | [ ] |
@@ -362,7 +314,8 @@ Forking, renaming, modifying and keeping changes private are all allowed; legal 
 | Component | License | Copyright holder |
 | --- | --- | --- |
 | Spike core | BSD-3-Clause | Regents of the University of California |
-| `stf_tracer.h`, `stf_handler.h` (not carried into ua-spike) | Apache-2.0 | Condor Computing (Jeff Nye, Adam Caughron) |
+| `stf_tracer.h`, `stf_handler.h` (ported into ua-spike by B6) | Apache-2.0 | Condor Computing (Jeff Nye, Adam Caughron) |
+| stf_lib | Apache-2.0 | Sparcians |
 | `bb_tracer.cc` / `.h` | No header; assumed BSD-3 from repo LICENSE | Condor Computing (to confirm) |
 | `json.hpp` | MIT | Niels Lohmann |
 | SoftFloat | Berkeley BSD-style | Regents of the University of California |
@@ -380,7 +333,7 @@ Obligations:
 - Note the Apache-2.0 patent-termination clause for legal.
 - Keep a `THIRD_PARTY_LICENSES` file at the fork's root.
 
-ua-spike carries neither STF nor Mavis, so their Apache-2.0 code and the STF-related Condor files stay out. The one-time import of Mavis's type tags is Apache-2.0 data: credit Mavis in `THIRD_PARTY_LICENSES`.
+ua-spike's STF writer (B6) ports Condor's `stf_tracer.h` and `stf_handler.h` and links stf_lib, all Apache-2.0: mark the ported files with a change notice and credit them in `THIRD_PARTY_LICENSES`. Mavis code stays out. The one-time import of Mavis's type tags is Apache-2.0 data: credit Mavis in `THIRD_PARTY_LICENSES`.
 
 AspenAPI's original code was GPL-3.0. Jeff owns it and has relicensed the parts brought into uarchlabs/aspenapi to Apache-2.0, so no GPL code reaches the model or pacino.
 
@@ -396,7 +349,6 @@ AspenAPI's original code was GPL-3.0. Jeff owns it and has relicensed the parts 
 | Model and RTL block boundaries drift apart | Correlation gets harder | Schema reviewed with the RTL team at each new unit |
 | UDB data may be incorrect, by its own README | Wrong profile or CSR data | Use UDB only for profiles and CSR detail; pin a commit; cross-check against riscv-opcodes and Spike |
 | riscv-opcodes lacks operand roles and attributes | More layer data to write by hand | LLM-assisted entry checked by the schema; check operand roles against Spike commit logs |
-| Trace format gains are estimates from code review | Smaller savings than planned | Prototype on a sample workload in phase 1, compare with STF |
 
 Open questions:
 
@@ -407,7 +359,7 @@ Open questions:
 - [x] Name the renamed fork: ua-spike (decided 2026-11-21).
 - [x] AspenAPI copyright: held by Jeff, and the code in uarchlabs/aspenapi is relicensed to Apache-2.0.
 - [ ] Add riscv-arch-test to ua-spike CI, with Sail as the reference model.
-- [ ] Profile a Spike-STF run to measure the trace writer's share of generation time, and confirm the size estimates on a sample workload.
+- [ ] Profile a Spike-STF run to measure the trace writer's share of generation time.
 - [x] Trace mode stays correct-path only, trading accuracy for speed as Olympia does today (decided 2026-11-19).
 
 ## History
@@ -419,3 +371,5 @@ Open questions:
 | 3 | 2026-11-25 | A2 done: layer schema v1, 746-entry ID registry and validator in aspenapi, with riscv-opcodes pinned at c1d9bdf. ua-spike created from upstream Spike, with Condor's BBV and checkpoint features to be ported onto it without STF. |
 | 4 | 2026-11-26 | B1, B9 and A3 done, and the A9 operand-pattern catalogue built with its pacino RTL review still open: ua-spike CI compares commit logs with stock upstream, and aspenapi builds a merged ISA database checked against the RVA23S64 text, ua-spike's encodings and the catalogue. The model gets an umbrella repo, uarchlabs/ua-perf, pinning aspenapi and ua-spike as submodules, and the nightly upstream sync was dropped. |
 | 5 | 2026-11-27 | uarchlabs/ua-perf created with CI green, pinning aspenapi at e6d1ecc and ua-spike at ca279a6 on its first snapshot branch, with CI that checks every pin stays fetchable and runs aspenapi's checks against the pinned ua-spike. A9 done (aspenapi 6df2a1b): the catalogue was reviewed against the spec, Spike and pacino's decode RTL, and the one disagreement, 271 masked vector instructions with vd = v0 that pacino decodes as legal, went to the pacino RTL work. |
+| 6 | 2026-11-30 | Own trace format (uatf) abandoned: the trace format is STF through stf_lib. Workstream C (C1–C5) dropped; B6 is the STF writer; D1 no longer waits on a trace library; the trace-format risk row removed; stf_lib added to licensing. |
+| 7 | 2026-11-30 | B6 ports Condor's `stf_tracer.h` and `stf_handler.h` for the STF writer; licensing updated to match. |

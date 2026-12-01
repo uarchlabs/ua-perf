@@ -14,7 +14,7 @@
 
 Scope. Eleven trace formats and three generic containers were surveyed
 from published documents and source code and compared with STF as
-analyzed in misc/uatf_survey_stf.md (P_UATF-01). Nothing was run,
+analyzed in misc/stf_survey.md (P_UATF-01). Nothing was run,
 timed, sized or downloaded. Tags: [P] published by the source, [D]
 derived from a published layout, [E] estimated. All gains are against
 zstd-3 .zstf from a correct STF writer holding the same content.
@@ -124,7 +124,7 @@ PB    s   s          s     s         s        s     s       s     s
 Notes:
 - SL Exc is i: a trap appears only as a PC and privilege change.
 - SL CSR is Y*: trap CSR writes are dropped (section 13).
-- SSTF CSR is p: CSRs are typed INTEGER (misc/uatf_survey_stf.md 4.3).
+- SSTF CSR is p: CSRs are typed INTEGER (misc/stf_survey.md 4.3).
 - ET memory is the optional data trace.
 
 ### 2.2 RVA23 content
@@ -150,7 +150,7 @@ NT    N                N         N        N             VA       Y+V   p
 SL    per elem, order  N         vl write e/m/l prefix  VA       no V  i
 ```
 
-(1) Correction to misc/uatf_survey_stf.md 2.2: see section 15.
+(1) Correction to misc/stf_survey.md 2.2: see section 15.
 
 ### 2.3 Size and compression
 
@@ -227,7 +227,7 @@ Use one fixed workload set for all of these.
 - B1. Bytes per instruction for each Spike-STF mode (base, M, R, M+R):
   uncompressed .stf and .zstf at zstd-3. Gives the baseline for every
   ratio in section 1 and checks the [E] ranges in
-  misc/uatf_survey_stf.md 2.3.
+  misc/stf_survey.md 2.3.
 - B2. Compressed bytes by stream. Split one .stf into per-record-type
   files (opcode, PC target, memory access, memory content, register,
   event) and compress each at zstd-3. Report each stream's share of
@@ -1374,7 +1374,7 @@ License: BSD-3-style.
 
 ## 15. STF (reference)
 
-See misc/uatf_survey_stf.md for all STF detail. Two corrections found
+See misc/stf_survey.md for all STF detail. Two corrections found
 during this survey are reported in the P_UATF-02 RESULTS block, and
 that file was not edited:
 - vl/vtype under Spike-STF R.
@@ -1399,7 +1399,7 @@ Compared:
 - https://github.com/sparcians/stf_spec at
   24e1403109fca1cc961af4c39bcb885c349b017a (2026-06-04, tag v1.7);
   the `spec:` prefix below.
-- ext/stf_lib at da90b0d, as described in misc/uatf_survey_stf.md
+- ext/stf_lib at da90b0d, as described in misc/stf_survey.md
   section 1.
 
 Encoding differences:
@@ -1487,14 +1487,14 @@ spec.
 
 - The baseline is zstd-3 .zstf from a correct STF writer carrying the
   same content as uatf.
-- Spike-STF defects (misc/uatf_survey_stf.md 4.3) are not counted as
+- Spike-STF defects (misc/stf_survey.md 4.3) are not counted as
   uatf gains.
 - STF cannot carry a memory address without its data (note 2 in
   1.2 there). An address-only uatf mode would be smaller because it
   holds less. That is a capability difference, not a compression gain,
   and is excluded from the ranges.
 - STF figures used [E]: 0.3-1 B/inst compressed for base, 3-6 for M
-  and 4-8 for M+R (misc/uatf_survey_stf.md 2.3).
+  and 4-8 for M+R (misc/stf_survey.md 2.3).
 
 ### 17.2 Compression
 
@@ -1538,7 +1538,7 @@ Evidence:
 - STF stores:
   - an opcode per dynamic instruction (H5);
   - a 9 B target per taken branch, including direct branches (H2);
-  - raw 64-bit addresses and values (misc/uatf_survey_stf.md 1.2,
+  - raw 64-bit addresses and values (misc/stf_survey.md 1.2,
     O3, O5);
   - all records in one LZ window (O2).
 - Formats that avoid these costs:
@@ -1580,7 +1580,7 @@ Read verdict: LIKELY.
   - drmemtrace: fixed 4096-entry buffer, one hash lookup per
     instruction, no per-record allocation (section 9.1).
   - SIFT: static decode cache (section 10.1).
-  - STF: per-record object path (misc/uatf_survey_stf.md 6.2).
+  - STF: per-record object path (misc/stf_survey.md 6.2).
   - Counter-examples: gem5, TBM and CVP-1 read paths allocate per
     record or parse per field and are slower than STF [E].
 - End to end, UPT time also includes the performance model's own cost

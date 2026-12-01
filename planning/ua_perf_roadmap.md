@@ -155,6 +155,9 @@ Not in a milestone: P_ASPEN-008, P_ASPEN-009.
 The trace format is STF, read and written with sparcians stf_lib. uatf
 was abandoned on 2026-11-30: tasks P_UATF-001 to P_UATF-010 and
 milestones M1 and M2 were removed, and their IDs are not reused.
+Their task files are kept, marked abandoned (PROJECT_STATUS.md,
+Abandoned Work). The STF survey is kept as the STF reference:
+misc/stf_survey.md.
 
 ## 9. aspenapi
 
@@ -298,8 +301,8 @@ output.
 - Record:
 
 ### [ ] P_SPIKE-006  STF writer
-- Scope:   Port Condor's STF trace generation to ua-spike, for whole runs
-           and for regions.
+- Scope:   Write STF from ua-spike, for whole runs and for regions, by
+           porting Condor's stf_tracer.h and stf_handler.h on stf_lib.
 - Output:  STF content equal to Condor's Spike-STF on the same workload.
 - Needs:   P_SPIKE-005
 - Was:     B6
@@ -491,3 +494,8 @@ is scheduled.
 |            | added to components; P_SPIKE-006 is now the STF writer      |
 |            | (port of Condor's Spike-STF); P_SPIKE-005 and P_UPT-001 no  |
 |            | longer need a uatf library.                                 |
+| 2026-11-30 | uatf task files kept, marked abandoned; STF survey renamed  |
+|            | misc/stf_survey.md and kept as the STF reference.           |
+| 2026-11-30 | TD-01 closed. P_SPIKE-006 scope matches the POR: STF        |
+|            | through stf_lib, Condor's code ported or new.               |
+| 2026-11-30 | P_SPIKE-006 ports Condor's stf_tracer.h and stf_handler.h.  |

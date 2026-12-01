@@ -4,9 +4,10 @@
 #
 # Compare ua-perf planning files against the delivered versions.
 # Derived from pacino's check_planning.sh, with ua-perf's file list.
-# Baseline: ua-perf e1563ac, perf session 001 (2026-11-27): the six files
-# in planning/. Handoffs in pa_handoffs/ are reference documents, never
-# edited, and are not checked.
+# Baseline: ua-perf e1563ac, perf session 001 (2026-11-27): the files
+# in planning/, plus CLAUDE.md at the repo root. Handoffs in
+# pa_handoffs/ are reference documents, never edited, and are not
+# checked.
 # Usage: ./perf_check_planning.sh [-v|--verbose] [root]
 #   root     the repo root, the directory that contains planning/;
 #            default the current directory.
@@ -40,12 +41,13 @@ UNKN="."
 # <location> is one of PLAN UNKN. Blank lines and # are ignored.
 read -r -d '' FILES <<'EOF'
 PLAN  ANTIPATTERNS.md                   ed9e2aa7cb61
-PLAN  CLOSED_TECH_DEBT.md               1dc708d09358
+PLAN  CLOSED_TECH_DEBT.md               1b48adf81ffc
 PLAN  PA_PROJECT_INSTRUCTIONS.md        86a789a37534
-PLAN  PROJECT_CORE.md                   155db84b05b2
-PLAN  PROJECT_STATUS.md                 7f241d1f4d2b
-PLAN  uarchlabs_perf_model_POR.md       076a73adf92d
-PLAN  ua_perf_roadmap.md                f53d8c312135
+PLAN  PROJECT_CORE.md                   40423ffe08da
+PLAN  PROJECT_STATUS.md                 cc7ce89d66cb
+PLAN  uarchlabs_perf_model_POR.md       3e9ec2015fb6
+PLAN  ua_perf_roadmap.md                d8d26b53c3ad
+UNKN  CLAUDE.md                         5134be92de8a
 EOF
 
 match=0; differ=0; missing=0; bad=0; total=0

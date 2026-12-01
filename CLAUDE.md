@@ -2,7 +2,7 @@
  FILE:    CLAUDE.md
  SOURCE:  various
  STATUS:  WORKING
- UPDATED: 2026-11-17
+ UPDATED: 2026-11-30
  CONTACT: Jeff Nye
 ```
 
@@ -18,7 +18,7 @@ The current status of the project is maintained in planning/PROJECT_STATUS.md.
 ua-perf is the uarchlabs RISC-V performance model for RVA23S64 (first
 target: the pacino RTL). It runs in two modes on one model:
 
-- `ua-perf-trace` (UPT): driven from `uatf` trace files, correct path only.
+- `ua-perf-trace` (UPT): driven from STF trace files, correct path only.
 - `ua-perf-exe` (UPE): driven from RISC-V ELFs, shows wrong-path effects.
 
 ## Terms
@@ -39,8 +39,9 @@ target: the pacino RTL). It runs in two modes on one model:
   add trace and bbv generation features to Spike. ua-spike output is
   consumed by ua-perf.
 
-- `ext/ua-tf` -- trace format. This is a uarchlabs instruction trace 
-  format. ua-spike generates these files, ua-perf consumes these files.
+- `ext/stf_lib` -- trace format. sparcians stf_lib reads and writes STF
+  (Simulation Trace Format) instruction traces. ua-spike generates these
+  files, ua-perf consumes these files.
 
 - `ext/map` -- Modeling Architectural Platform is a simulation 'framework'
   used when building cycle accurate/approximate performance models. Within

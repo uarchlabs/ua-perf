@@ -6,7 +6,7 @@
  FILE:    PROJECT_CORE.md
  SOURCE:  various
  STATUS:  DRAFT
- UPDATED: 2026-11-27
+ UPDATED: 2026-11-30
  CONTACT: Jeff Nye
 ```
 
@@ -24,7 +24,7 @@ AI-assisted co-design for a parameterized performance model called ua-perf.
 ua-perf is the uarchlabs RISC-V performance model for RVA23S64 (first
 target: the pacino RTL). It runs in two modes on one model:
 
-- `ua-perf-trace` (UPT): driven from `uatf` trace files, correct path only.
+- `ua-perf-trace` (UPT): driven from STF trace files, correct path only.
 - `ua-perf-exe` (UPE): driven from RISC-V ELFs, shows wrong-path effects.
 
 The domain expert provides architectural decisions

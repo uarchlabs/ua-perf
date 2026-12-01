@@ -6,7 +6,7 @@
  FILE:    CLOSED_TECH_DEBT.md
  SOURCE:  various
  STATUS:  STABLE
- UPDATED: 2026-11-27
+ UPDATED: 2026-11-30
  CONTACT: Jeff Nye
 ```
 
@@ -18,9 +18,15 @@ PROJECT_STATUS.md.
 
 General technical debt, performance and verification have their own table
 
-|  # | Item                | Resolution                                        |
-|----|---------------------|---------------------------------------------------|
-| -  | nothing             |                                                   |
+| #     | Item                | Resolution                                     |
+|-------|---------------------|------------------------------------------------|
+| TD-01 | uatf correct-path   | Closed 2026-11-30 without a fix: uatf was      |
+|       | and wrong-path      | abandoned and the trace format is STF. The     |
+|       | inclusion. uatf v1  | reserved wrong-path record kind no longer      |
+|       | was correct path    | exists. UPT stays correct path only            |
+|       | only, with a        | (2026-11-19); wrong-path effects are studied   |
+|       | reserved wrong-path | in UPE.                                        |
+|       | record kind.        |                                                |
 
 ---
 

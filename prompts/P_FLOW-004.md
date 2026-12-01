@@ -184,7 +184,7 @@ workload.
 - Do not copy riscv-tests files into this repo. Build against an
   external checkout given by path.
 - Do not modify anything under ext/. Do not build inside ext/.
-- Do not generate STF or any other traces; that is P_UATF-007 and P_FLOW-006.
+- Do not generate STF or any other traces; that is P_FLOW-006.
 - Do not write to planning/, pa_handoffs/, templates/ or CLAUDE.md.
 - Do not commit. The DE commits.
 - No build products in the repo: add a .gitignore in workloads/vec/
